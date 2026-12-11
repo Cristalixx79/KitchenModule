@@ -1,0 +1,113 @@
+{
+  "$defs": {
+    "DetectionBox": {
+      "additionalProperties": true,
+      "description": "Рамка обнаруженного объекта либо лица.\n\nКоординаты относительные (`DS-I-02`): абсолютные потребовали бы знания\nразрешения кадра, которое в сопровождающих сведениях не сохраняется.",
+      "properties": {
+        "cls": {
+          "description": "канонический класс либо `face`",
+          "title": "Cls",
+          "type": "string"
+        },
+        "x1": {
+          "title": "X1",
+          "type": "number"
+        },
+        "y1": {
+          "title": "Y1",
+          "type": "number"
+        },
+        "x2": {
+          "title": "X2",
+          "type": "number"
+        },
+        "y2": {
+          "title": "Y2",
+          "type": "number"
+        },
+        "track_id": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Track Id"
+        },
+        "score": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Score"
+        }
+      },
+      "required": [
+        "cls",
+        "x1",
+        "y1",
+        "x2",
+        "y2"
+      ],
+      "title": "DetectionBox",
+      "type": "object"
+    },
+    "FrameDetections": {
+      "additionalProperties": true,
+      "description": "Обнаружения одного кадра видеофрагмента.",
+      "properties": {
+        "frame_index": {
+          "title": "Frame Index",
+          "type": "integer"
+        },
+        "boxes": {
+          "items": {
+            "$ref": "#/$defs/DetectionBox"
+          },
+          "title": "Boxes",
+          "type": "array"
+        }
+      },
+      "required": [
+        "frame_index"
+      ],
+      "title": "FrameDetections",
+      "type": "object"
+    }
+  },
+  "additionalProperties": true,
+  "description": "Метаданные детекций при видеофрагменте (§ 5.26.6.1).\n\nПредназначены для маскирования при подготовке обучающих партий и\nпозволяют выполнить его без повторного прогона детектора.\n\nСлужба построения обучающих наборов объединяет эти рамки с результатом\nсобственного детектора лиц (`DS-F-12`, решение Д-09). При отсутствии\nфайла она работает по собственному детектору с понижением полноты\n(решение Б-02.4): порог `anonymizer_recall_min` контролирует выход и\nпотому защищает при любом числе источников рамок.",
+  "properties": {
+    "clip_id": {
+      "title": "Clip Id",
+      "type": "string"
+    },
+    "model_versions": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "title": "Model Versions",
+      "type": "object"
+    },
+    "frames": {
+      "items": {
+        "$ref": "#/$defs/FrameDetections"
+      },
+      "title": "Frames",
+      "type": "array"
+    }
+  },
+  "required": [
+    "clip_id"
+  ],
+  "title": "ClipDetectionMeta",
+  "type": "object"
+}

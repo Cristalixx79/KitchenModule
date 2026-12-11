@@ -1,0 +1,100 @@
+{
+  "additionalProperties": true,
+  "description": "Проверка гигиены. Единственная на действие.",
+  "properties": {
+    "restaurant_id": {
+      "title": "Restaurant Id",
+      "type": "integer"
+    },
+    "occurred_at": {
+      "format": "date-time",
+      "title": "Occurred At",
+      "type": "string"
+    },
+    "raw_payload": {
+      "additionalProperties": true,
+      "description": "необработанные исходные данные (`DB-I-06`)",
+      "title": "Raw Payload",
+      "type": "object"
+    },
+    "check_id": {
+      "title": "Check Id",
+      "type": "string"
+    },
+    "action_id": {
+      "title": "Action Id",
+      "type": "string"
+    },
+    "camera_id": {
+      "title": "Camera Id",
+      "type": "string"
+    },
+    "zone_id": {
+      "title": "Zone Id",
+      "type": "string"
+    },
+    "employee_id": {
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Employee Id"
+    },
+    "hands": {
+      "additionalProperties": true,
+      "title": "Hands",
+      "type": "object"
+    },
+    "surface": {
+      "additionalProperties": true,
+      "title": "Surface",
+      "type": "object"
+    },
+    "decision_status": {
+      "title": "Decision Status",
+      "type": "string"
+    },
+    "decision_confidence": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Decision Confidence"
+    },
+    "latency_total_ms": {
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Latency Total Ms"
+    }
+  },
+  "required": [
+    "restaurant_id",
+    "occurred_at",
+    "check_id",
+    "action_id",
+    "camera_id",
+    "zone_id",
+    "decision_status"
+  ],
+  "title": "HygieneCheckIn",
+  "type": "object",
+  "x-ingest-path": "/ingest/hygiene_check",
+  "x-idempotency-key": "check_id"
+}

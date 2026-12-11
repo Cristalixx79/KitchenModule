@@ -1,0 +1,10 @@
+{
+  "restaurant_id": 1,
+  "occurred_at": "2026-11-14T10:15:30+03:00",
+  "clip_id": "7f1c1e0e-6f0b-4b62-9d0a-0f5a3b1f6c07",
+  "storage_ref": "s3://audit-clips/1/2026-11-14/7f1c1e0e-6f0b-4b62-9d0a-0f5a3b1f6c07",
+  "camera_id": "cam-kitchen-1",
+  "duration_seconds": 20,
+  "retention_until": "2026-12-14T10:15:30+03:00",
+  "sanitary_event_id": "7f1c1e0e-6f0b-4b62-9d0a-0f5a3b1f6c03"
+}

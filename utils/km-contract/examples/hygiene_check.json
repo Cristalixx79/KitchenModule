@@ -1,0 +1,20 @@
+{
+  "restaurant_id": 1,
+  "occurred_at": "2026-11-14T10:15:30+03:00",
+  "camera_id": "cam-kitchen-1",
+  "zone_id": "zone-prep-01",
+  "check_id": "7f1c1e0e-6f0b-4b62-9d0a-0f5a3b1f6c02",
+  "action_id": "7f1c1e0e-6f0b-4b62-9d0a-0f5a3b1f6c01",
+  "employee_id": 42,
+  "hands": {
+    "state": "gloved",
+    "confidence": 0.88
+  },
+  "surface": {
+    "state": "clean",
+    "confidence": 0.8
+  },
+  "decision_status": "passed",
+  "decision_confidence": 0.86,
+  "latency_total_ms": 180
+}

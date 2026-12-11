@@ -2,12 +2,13 @@ from __future__ import annotations
 
 import logging
 import os
+from dotenv import load_dotenv
 from typing import Any, Optional
 
 import requests
 
 logger = logging.getLogger("action_card_cache_integrated")
-
+load_dotenv()
 
 class ActionCardCache:
     def __init__(

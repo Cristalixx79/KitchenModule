@@ -1,0 +1,138 @@
+{
+  "ingest": {
+    "single": "POST /ingest/{kind}",
+    "batch": "POST /ingest с телом {\"events\": [{\"kind\": …, \"payload\": {…}}]}",
+    "authorization": "Authorization: Bearer <служебный токен модуля кухни>",
+    "kinds": {
+      "action": "action_id",
+      "hygiene_check": "check_id",
+      "sanitary_event": "event_id",
+      "process_event": "event_id",
+      "data_quality_event": "event_id",
+      "environment_state": "state_id",
+      "audit_clip": "clip_id"
+    },
+    "answer": {
+      "verdict": [
+        "accepted",
+        "duplicate",
+        "rejected"
+      ],
+      "reason": "при отказе"
+    }
+  },
+  "internal_operations": [
+    {
+      "operation": "employees.active",
+      "path": "/internal/employees.active",
+      "title": "Перечень действующих работников",
+      "mutating": false
+    },
+    {
+      "operation": "action_cards.active",
+      "path": "/internal/action_cards.active",
+      "title": "Перечень действующих карточек требований",
+      "mutating": false
+    },
+    {
+      "operation": "face_profiles.status",
+      "path": "/internal/face_profiles.status",
+      "title": "Признак соответствия профиля лица",
+      "mutating": false
+    },
+    {
+      "operation": "face_vectors.read",
+      "path": "/internal/face_vectors.read",
+      "title": "Векторные представления лиц",
+      "mutating": false
+    },
+    {
+      "operation": "cameras.connections",
+      "path": "/internal/cameras.connections",
+      "title": "Подключение к камерам модуля, введённым в работу",
+      "mutating": false
+    },
+    {
+      "operation": "zones.markup_package",
+      "path": "/internal/zones.markup_package",
+      "title": "Пакет разметки зон",
+      "mutating": false
+    },
+    {
+      "operation": "biometry.erasure_confirmation",
+      "path": "/internal/biometry.erasure_confirmation",
+      "title": "Подтверждение уничтожения данных работника получателем признака",
+      "mutating": true
+    }
+  ],
+  "internal_events": {
+    "stream": "internal (Redis Streams)",
+    "kinds": [
+      "zone.markup.changed",
+      "camera.service.changed",
+      "action_card.changed",
+      "employee.reference.changed",
+      "employee.data.erasure"
+    ]
+  },
+  "clips": {
+    "path": "audit-clips/{restaurant_id}/{date}/{clip_id}",
+    "meta_suffix": "_meta.json",
+    "canonical_classes": [
+      "person",
+      "hands",
+      "glove",
+      "cap",
+      "apron",
+      "phone",
+      "food",
+      "knife",
+      "tool",
+      "container",
+      "surface",
+      "cutting_board",
+      "table",
+      "waste",
+      "cleaning_inventory",
+      "dirty_dishes_containers",
+      "cup",
+      "bottle",
+      "cigarette_or_smoke_object"
+    ]
+  },
+  "camera_processing": "/module/camera-processing",
+  "zones": {
+    "zone_kinds": [
+      "dirty_zone",
+      "clean_zone",
+      "prep_zone",
+      "packaging_zone",
+      "reset_zone",
+      "waste_zone",
+      "wash_zone",
+      "neutral_zone",
+      "clean_gate"
+    ],
+    "legacy_zone_kinds": [
+      "work_surface",
+      "washing",
+      "storage",
+      "pass_kitchen"
+    ],
+    "status_roles": [
+      "prep",
+      "workstation",
+      "rest",
+      "out",
+      "between"
+    ],
+    "zone": {
+      "zone_id": "строка",
+      "camera_id": "строка",
+      "zone_kind": "вид из zone_kinds",
+      "polygon": "[[x, y], …] в точках кадра",
+      "status_role": "роль либо null",
+      "priority": "целое; у вложенных зон побеждает большее"
+    }
+  }
+}

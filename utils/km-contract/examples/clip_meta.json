@@ -1,0 +1,40 @@
+{
+  "clip_id": "7f1c1e0e-6f0b-4b62-9d0a-0f5a3b1f6c07",
+  "model_versions": {
+    "detector": "km-det-1.4.0",
+    "face_detector": "scrfd-10g"
+  },
+  "frames": [
+    {
+      "frame_index": 0,
+      "boxes": [
+        {
+          "cls": "person",
+          "x1": 0.21,
+          "y1": 0.1,
+          "x2": 0.48,
+          "y2": 0.95,
+          "track_id": 3,
+          "score": 0.93,
+          "employee_id": 42
+        },
+        {
+          "cls": "face",
+          "x1": 0.3,
+          "y1": 0.12,
+          "x2": 0.37,
+          "y2": 0.24,
+          "track_id": 3
+        },
+        {
+          "cls": "knife",
+          "x1": 0.5,
+          "y1": 0.6,
+          "x2": 0.58,
+          "y2": 0.66,
+          "score": 0.7
+        }
+      ]
+    }
+  ]
+}

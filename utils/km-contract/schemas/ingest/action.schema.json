@@ -1,0 +1,136 @@
+{
+  "additionalProperties": true,
+  "description": "Действие работника.\n\nПризнак соответствия нормативу источником не передаётся: его определяет\nDBI при приёме по карточке, действовавшей в момент действия (`DB-F-08`).\nПереданное источником значение принимается как подсказка и в записи не\nсохраняется — иначе два источника истины разошлись бы незаметно.",
+  "properties": {
+    "restaurant_id": {
+      "title": "Restaurant Id",
+      "type": "integer"
+    },
+    "occurred_at": {
+      "format": "date-time",
+      "title": "Occurred At",
+      "type": "string"
+    },
+    "raw_payload": {
+      "additionalProperties": true,
+      "description": "необработанные исходные данные (`DB-I-06`)",
+      "title": "Raw Payload",
+      "type": "object"
+    },
+    "action_id": {
+      "title": "Action Id",
+      "type": "string"
+    },
+    "camera_id": {
+      "title": "Camera Id",
+      "type": "string"
+    },
+    "zone_id": {
+      "title": "Zone Id",
+      "type": "string"
+    },
+    "employee_id": {
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Employee Id"
+    },
+    "action_type": {
+      "title": "Action Type",
+      "type": "string"
+    },
+    "object_class": {
+      "title": "Object Class",
+      "type": "string"
+    },
+    "carrying_type": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Carrying Type"
+    },
+    "started_at": {
+      "format": "date-time",
+      "title": "Started At",
+      "type": "string"
+    },
+    "ended_at": {
+      "anyOf": [
+        {
+          "format": "date-time",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Ended At"
+    },
+    "end_reason": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "End Reason"
+    },
+    "confidence": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Confidence"
+    },
+    "model_versions": {
+      "anyOf": [
+        {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "type": "object"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Model Versions"
+    }
+  },
+  "required": [
+    "restaurant_id",
+    "occurred_at",
+    "action_id",
+    "camera_id",
+    "zone_id",
+    "action_type",
+    "object_class",
+    "started_at"
+  ],
+  "title": "ActionIn",
+  "type": "object",
+  "x-ingest-path": "/ingest/action",
+  "x-idempotency-key": "action_id"
+}

@@ -8,8 +8,8 @@ from typing import Any, Optional, Tuple
 
 import requests
 
-from .db_queue import DBQueue
-from .pydantic_models import (
+from kitchen_gateway.db_queue.db_queue import DBQueue
+from kitchen_gateway.pydantic_models.pydantic_models import (
     ActionEventLn,
     AuditClipLn,
     DataQualityEventLn,

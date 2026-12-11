@@ -1,0 +1,92 @@
+{
+  "additionalProperties": true,
+  "description": "Событие процесса.",
+  "properties": {
+    "restaurant_id": {
+      "title": "Restaurant Id",
+      "type": "integer"
+    },
+    "occurred_at": {
+      "format": "date-time",
+      "title": "Occurred At",
+      "type": "string"
+    },
+    "raw_payload": {
+      "additionalProperties": true,
+      "description": "необработанные исходные данные (`DB-I-06`)",
+      "title": "Raw Payload",
+      "type": "object"
+    },
+    "event_id": {
+      "title": "Event Id",
+      "type": "string"
+    },
+    "event_type": {
+      "title": "Event Type",
+      "type": "string"
+    },
+    "action_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Action Id"
+    },
+    "camera_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Camera Id"
+    },
+    "zone_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Zone Id"
+    },
+    "employee_id": {
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Employee Id"
+    },
+    "details": {
+      "additionalProperties": true,
+      "title": "Details",
+      "type": "object"
+    }
+  },
+  "required": [
+    "restaurant_id",
+    "occurred_at",
+    "event_id",
+    "event_type"
+  ],
+  "title": "ProcessEventIn",
+  "type": "object",
+  "x-ingest-path": "/ingest/process_event",
+  "x-idempotency-key": "event_id"
+}

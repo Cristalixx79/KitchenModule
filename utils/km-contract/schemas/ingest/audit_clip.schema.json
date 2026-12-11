@@ -1,0 +1,74 @@
+{
+  "additionalProperties": true,
+  "description": "Видеофрагмент.\n\nСсылка хранится опознавателем со схемой (решение Д-10\n`ТЗ_Access_Portal`), а не готовым адресом: смена применяемого хранилища\nне должна изменять контракт.",
+  "properties": {
+    "restaurant_id": {
+      "title": "Restaurant Id",
+      "type": "integer"
+    },
+    "occurred_at": {
+      "format": "date-time",
+      "title": "Occurred At",
+      "type": "string"
+    },
+    "raw_payload": {
+      "additionalProperties": true,
+      "description": "необработанные исходные данные (`DB-I-06`)",
+      "title": "Raw Payload",
+      "type": "object"
+    },
+    "clip_id": {
+      "title": "Clip Id",
+      "type": "string"
+    },
+    "storage_ref": {
+      "title": "Storage Ref",
+      "type": "string"
+    },
+    "camera_id": {
+      "title": "Camera Id",
+      "type": "string"
+    },
+    "duration_seconds": {
+      "title": "Duration Seconds",
+      "type": "integer"
+    },
+    "retention_until": {
+      "anyOf": [
+        {
+          "format": "date-time",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Retention Until"
+    },
+    "sanitary_event_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Sanitary Event Id"
+    }
+  },
+  "required": [
+    "restaurant_id",
+    "occurred_at",
+    "clip_id",
+    "storage_ref",
+    "camera_id",
+    "duration_seconds"
+  ],
+  "title": "AuditClipIn",
+  "type": "object",
+  "x-ingest-path": "/ingest/audit_clip",
+  "x-idempotency-key": "clip_id"
+}

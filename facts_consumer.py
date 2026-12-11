@@ -1,12 +1,13 @@
 import queue
 import logging
 import threading
-
+import os
 import yaml
 from typing import Optional, Dict, Any
 
 from kitchen_vision.action_detector import ActionDetector
 from kitchen_vision.pattern_analyzer import MotionPatternAnalyzer
+
 from kitchen_vision.sanitary_checker.observation_logic.observation_logic import ObservationLogic
 from kitchen_vision.sanitary_checker.fsm.observation_fsm import ObservationFSM
 from kitchen_vision.sanitary_checker.uniform_behavior_rules import UniformBehaviorRules
@@ -16,6 +17,10 @@ from kitchen_vision.sanitary_checker.zone_exit_control import ZoneExitControl
 from event_pipeline import EventPipeline
 
 from kitchen_gateway.action_card_cache import ActionCardCache
+from kitchen_vision.event_aggregator import EventAggregator
+from kitchen_gateway.dbi_client import DBIClient
+from kitchen_gateway.gateway_worker import GatewayWorker
+from kitchen_gateway.queue_processor import QueueProcessor
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger("facts_consumer")
@@ -134,7 +139,7 @@ class FactsConsumer:
         self._action_detector.daemon = True
         self._action_detector.start()
 
-        # --- 3. UniformBehaviorRules (контур 18) ---
+        # --- 3. UniformBehaviorRules ---
         self._uniform_behavior_rules = UniformBehaviorRules(
             input_queue=self._input_uniform_behavior_rules_queue,
             out_queue=self._out_action_queue,
@@ -144,7 +149,7 @@ class FactsConsumer:
         self._uniform_behavior_rules.daemon = True
         self._uniform_behavior_rules.start()
 
-        # --- 4. IntrusionControl (контур 21) ---
+        # --- 4. IntrusionControl ---
         self._intrusion_control = IntrusionControl(
             input_queue=self._input_intrusion_control_queue,
             out_queue=self._out_action_queue,
@@ -156,7 +161,7 @@ class FactsConsumer:
         self._intrusion_control.daemon = True
         self._intrusion_control.start()
 
-        # --- 5. ZoneExitControl (контур 20) ---
+        # --- 5. ZoneExitControl ---
         self._zone_exit_control = ZoneExitControl(
             input_action_queue=self._input_zone_exit_action_queue,
             input_data_queue=self._input_zone_exit_data_queue,
@@ -174,9 +179,32 @@ class FactsConsumer:
         self._router_thread.start()
 
         # --- 7. EventPipeline (потребляет из _event_pipeline_in_queue) ---
-        self._event_pipeline = EventPipeline(input_queue=self._event_pipeline_in_queue)
+        self._aggregator_in_queue = queue.Queue(maxsize=256)
+        self._gateway_queue = queue.Queue(maxsize=1024)
+
+        self._event_pipeline = EventPipeline(
+            input_queue=self._event_pipeline_in_queue,
+            out_queue=self._aggregator_in_queue,
+        )
         self._event_pipeline.daemon = True
         self._event_pipeline.start()
+
+        self._event_aggregator = EventAggregator(
+            input_queue=self._aggregator_in_queue,
+            out_queue=self._gateway_queue,
+            config=overrides.get("aggregator"),
+        )
+        self._event_aggregator.start()
+
+        self._dbi_client = DBIClient(
+            base_url=os.environ.get("KITCHEN_DBI_URL", "https://localhost/api/ingest/"),
+            token=os.environ.get("DBI_SERVICE_TOKEN", ""),
+        )
+        self._gateway_worker = GatewayWorker(input_queue=self._gateway_queue, dbi_client=self._dbi_client)
+        self._gateway_worker.start()
+
+        self._queue_processor = QueueProcessor(self._dbi_client)
+        self._queue_processor.start()
 
         logger.info("Facts consumer initialized")
 
@@ -188,21 +216,24 @@ class FactsConsumer:
         if facts is None:
             return
 
+        logger.info("[facts] cam=%s n_facts=%d n_ident=%d",
+                    facts.get("camera_id"), len(facts.get("facts", [])), len(facts.get("identities", [])))
+
         # 1. ObservationLogic — обновляем состояние наблюдаемости первым,
         #    чтобы последующие модули видели актуальный obs_state.
-        self._safe_put(self._input_obs_logic_queue, facts, "obs_logic")
+        # self._safe_put(self._input_obs_logic_queue, facts, "obs_logic")
 
         # 2. ActionDetector — генерация action_start/action_end
-        self._safe_put(self._input_action_detector_queue, facts, "action_detector")
+        # self._safe_put(self._input_action_detector_queue, facts, "action_detector")
 
         # 3. UniformBehaviorRules — проверка спецодежды/поведения
-        self._safe_put(self._input_uniform_behavior_rules_queue, facts, "uniform_rules")
+        # self._safe_put(self._input_uniform_behavior_rules_queue, facts, "uniform_rules")
 
         # 4. IntrusionControl — проверка вторжений
-        self._safe_put(self._input_intrusion_control_queue, facts, "intrusion_control")
+        # self._safe_put(self._input_intrusion_control_queue, facts, "intrusion_control")
 
         # 5. ZoneExitControl (data) — сканирование окна handoff_food
-        self._safe_put(self._input_zone_exit_data_queue, facts, "zone_exit_data")
+        # self._safe_put(self._input_zone_exit_data_queue, facts, "zone_exit_data")
 
     def stop(self):
         """Корректная остановка всех модулей (опционально, для тестов)."""
@@ -213,6 +244,8 @@ class FactsConsumer:
             self._intrusion_control,
             self._zone_exit_control,
             self._event_pipeline,
+            self._event_aggregator,
+            self._dbi_client,
         ):
             try:
                 if hasattr(mod, "stop"):

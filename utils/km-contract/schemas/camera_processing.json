@@ -1,0 +1,22 @@
+{
+  "path": "/module/camera-processing",
+  "method": "POST",
+  "request": {
+    "camera_id": "строка",
+    "command": [
+      "pause",
+      "resume"
+    ],
+    "max_duration_sec": "целое, только для pause",
+    "job_id": "строка, только для pause"
+  },
+  "response": {
+    "accepted": "логическое",
+    "reason": [
+      "unknown_camera",
+      "invalid_command",
+      "not_paused"
+    ],
+    "paused_until": "отметка времени, при accepted для pause"
+  }
+}

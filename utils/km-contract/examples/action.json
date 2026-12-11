@@ -1,0 +1,19 @@
+{
+  "restaurant_id": 1,
+  "occurred_at": "2026-11-14T10:15:30+03:00",
+  "camera_id": "cam-kitchen-1",
+  "zone_id": "zone-prep-01",
+  "action_id": "7f1c1e0e-6f0b-4b62-9d0a-0f5a3b1f6c01",
+  "employee_id": 42,
+  "action_type": "cutting",
+  "object_class": "raw_meat",
+  "carrying_type": "none",
+  "started_at": "2026-11-14T10:15:10+03:00",
+  "ended_at": "2026-11-14T10:15:30+03:00",
+  "end_reason": "left_zone",
+  "confidence": 0.91,
+  "model_versions": {
+    "detector": "km-det-1.4.0",
+    "tracker": "bytetrack-1"
+  }
+}

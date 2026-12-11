@@ -16,6 +16,9 @@ try:
 except ImportError:
     logger.error("Failed to import FSM")
 
+
+AGGREGATED_EVENT_TYPES = {"action_start", "action_end", "sanitary_event", "process_event", "data_quality_event"}
+
 ENTITY_TYPES = {
     "employee": "employee",
     "hands": "hands",
@@ -212,10 +215,11 @@ def validate_event_structure(normalized_event: Dict) -> bool:
 
 
 class EventPipeline(threading.Thread):
-    def __init__(self, input_queue: queue.Queue):
+    def __init__(self, input_queue: queue.Queue, out_queue: Optional[queue.Queue] = None):
         super().__init__(daemon=True)
         self.stop_event = threading.Event()
         self._input_queue = input_queue
+        self._out_queue = out_queue
 
         self._event_types = EVENT_TYPES
         self._process_event_types = PROCESS_EVENT_TYPES
@@ -251,11 +255,26 @@ class EventPipeline(threading.Thread):
     def run(self):
         while not self.stop_event.is_set():
             try:
-                pkt = self._input_queue.get()
-                if pkt is not None:
-                    pass
+                event = self._input_queue.get(timeout=0.5)
             except queue.Empty:
                 continue
+            if event is None:
+                continue
+            try:
+                accepted = self.process_event(event)
+            except Exception:
+                logger.exception("Event processing failed: %s", event.get("event_id"))
+                accepted = self.validate_event_structure(event)
+            if accepted:
+                self._forward(event)
+
+    def _forward(self, event):
+        if self._out_queue is None or str(event.get("event_type")).lower() not in AGGREGATED_EVENT_TYPES:
+            return
+        try:
+            self._out_queue.put_nowait(event)
+        except queue.Full:
+            logger.error("aggregator queue is full, event %s dropped", event.get("event_id"))
 
     def _get_fsm(self, entity_type: str):
         """Получение FSM для сущности"""
@@ -404,11 +423,11 @@ class EventPipeline(threading.Thread):
                     if fsm and hasattr(fsm, "process_event"):
                         fsm.process_event(event=event_type, event_details=event_details, track_id=value)
 
-    def process_event(self, normalized_event: Dict) -> None:
+    def process_event(self, normalized_event: Dict) -> bool:
         # Шаг 1: Валидация структуры входного события
         if not validate_event_structure(normalized_event=normalized_event):
             logger.warning("Event structure validation failed, skipping...")
-            return
+            return False
 
         event_type = normalized_event.get("event_type")
         camera_id = normalized_event.get("camera_id")
@@ -470,6 +489,8 @@ class EventPipeline(threading.Thread):
         # Шаг 6: APPLY_FSM_TRANSITION -> fsm
         most_important_event = choose_event_by_priority(event_data_for_fsm_transition)
         self.choose_fsm_transition(event_data_for_fsm_transition=most_important_event)
+
+        return True
 
     def stop(self) -> None:
         self.stop_event.set()

@@ -1,0 +1,13 @@
+{
+  "restaurant_id": 1,
+  "occurred_at": "2026-11-14T10:15:30+03:00",
+  "camera_id": "cam-kitchen-1",
+  "zone_id": "zone-prep-01",
+  "state_id": "7f1c1e0e-6f0b-4b62-9d0a-0f5a3b1f6c06",
+  "status": "clean",
+  "surface_dirty_score": 0.05,
+  "contact_zone_dirty_score": 0.02,
+  "trash_score": 0.0,
+  "contamination_score": 0.03,
+  "open_container_detected": false
+}
